@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Англи хэл · 5 шат</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#667085;--pr:#3d5afe;--ok:#12a150;--bad:#d92d20;--bd:#e4e7ec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141a;--card:#1c1f28;--tx:#eef0f5;--mu:#9aa3b2;--pr:#7c8cff;--ok:#3ccf82;--bad:#ff7a70;--bd:#2c3140;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12141a;--card:#1c1f28;--tx:#eef0f5;--mu:#9aa3b2;--pr:#7c8cff;--ok:#3ccf82;--bad:#ff7a70;--bd:#2c3140;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:24px;margin:8px 0 4px}p.sub{color:var(--mu);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin:10px 0}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 12px}
+button.p{background:var(--pr);color:#fff;border-color:var(--pr)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.stage{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:14px 16px;margin:10px 0}
+.stage small{color:var(--mu);display:block}
+.row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.en{font-weight:600;font-size:18px}.mn{color:var(--mu);font-size:14px}
+.res{font-size:14px;margin-top:6px;min-height:20px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.bar{height:8px;background:var(--bd);border-radius:99px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--pr)}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opts button{text-align:left;padding:12px}
+.opts button.r{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+.opts button.w{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.note{font-size:13px;color:var(--mu);margin-top:16px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const S=[
+{t:"Эхлэгч",d:"Мэндчилгээ, үндсэн үгс",i:[["Hello","Сайн уу"],["Good morning","Өглөөний мэнд"],["Thank you","Баярлалаа"],["Please","Гуйя"],["Yes, I do","Тийм, би тэгдэг"],["Goodbye","Баяртай"]]},
+{t:"Анхан шат",d:"Өөрийгөө танилцуулах",i:[["My name is Anna","Намайг Анна гэдэг"],["I am from Mongolia","Би Монголоос ирсэн"],["How are you","Сайн байна уу"],["Nice to meet you","Танилцсандаа баяртай байна"],["I am a student","Би оюутан"],["What is your name","Таны нэр хэн бэ"]]},
+{t:"Дунд шатны өмнөх",d:"Өдөр тутмын хэллэг",i:[["Where is the bus station","Автобусны буудал хаана вэ"],["I would like some tea","Би цай авмаар байна"],["How much does it cost","Энэ хэд вэ"],["I do not understand","Би ойлгохгүй байна"],["Can you help me","Та надад тусалж чадах уу"],["What time is it","Хэд болж байна"]]},
+{t:"Дунд шат",d:"Яриа, санаа бодол",i:[["I usually wake up at seven","Би ихэвчлэн долоон цагт сэрдэг"],["I am learning English every day","Би өдөр бүр англи хэл сурдаг"],["Could you speak more slowly","Та арай удаан ярьж болох уу"],["I think it is a good idea","Миний бодлоор энэ сайн санаа"],["She has lived here for five years","Тэр энд таван жил амьдарсан"],["It depends on the weather","Энэ цаг агаараас шалтгаална"]]},
+{t:"Ахисан шат",d:"Нарийн хэллэг, ярианы чөлөөт байдал",i:[["If I had more time I would travel","Надад цаг байсан бол аялах байсан"],["I look forward to hearing from you","Таны хариуг тэсэн ядан хүлээж байна"],["Despite the rain we enjoyed the trip","Бороотой ч бид аяллаа таашаав"],["He suggested that we meet tomorrow","Тэр маргааш уулзахыг санал болгосон"],["Practice makes perfect","Давтлага төгс болгодог"],["Let me think it over","Би бодоод үзье"]]}];
+let P={u:1,b:{}};try{const x=localStorage.getItem("en5");if(x)P=JSON.parse(x)}catch(e){}
+const save=()=>{try{localStorage.setItem("en5",JSON.stringify(P))}catch(e){}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const app=document.getElementById("app");
+const speak=(t,r)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=r||.9;speechSynthesis.speak(u)}catch(e){}};
+const norm=s=>s.toLowerCase().replace(/[^a-z\s]/g,"").split(/\s+/).filter(Boolean);
+function home(){
+ const done=Object.values(P.b).filter(v=>v>=5).length;
+ app.innerHTML=`<h1>Англи хэл · 5 шат</h1><p class="sub">Сонсож, давтаж, шалгалт өгөөд дараагийн шат руу ахиарай.</p>
+ <div class="bar"><i style="width:${done*20}%"></i></div>
+ ${S.map((s,k)=>{const n=k+1,lock=n>P.u,b=P.b[n];return `<button class="card stage" ${lock?"disabled":""} onclick="stage(${n})"><span><b>${n}-р шат · ${s.t}</b><small>${s.d}</small></span><span>${lock?"🔒":b>=5?"✅ "+b+"/6":b!=null?b+"/6":"▶"}</span></button>`}).join("")}
+ <p class="note">Дуу хоолой: сонсох товч ажиллана. Ярианы танилт (🎤) Chrome эсвэл Edge дээр хамгийн сайн ажиллана.</p>`}
+function stage(n){
+ const s=S[n-1];
+ app.innerHTML=`<div class="top"><button onclick="home()">← Буцах</button><b>${n}-р шат · ${s.t}</b></div>
+ <p class="sub" style="margin-top:12px">🔊 дарж сонсоод, 🎤 дарж давтан хэл.</p>
+ ${s.i.map((x,k)=>`<div class="card"><div class="row"><div><div class="en">${x[0]}</div><div class="mn">${x[1]}</div></div><div><button onclick="speak('${x[0]}')">🔊</button> <button onclick="rec(${n},${k})">🎤</button></div></div><div class="res" id="r${k}"></div></div>`).join("")}
+ <button class="p" style="width:100%;margin-top:8px" onclick="talk(${n})">🗣️ Микрофоноор ярилцах (багштай чөлөөтэй яриа)</button>
+ <button class="p" style="width:100%;margin-top:8px" onclick="lesson(${n})">🎧 Дуут хичээл (өөрөө ярьж, сонсоно)</button>
+ <button style="width:100%;margin-top:8px" onclick="quiz(${n})">Шалгалт өгөх (5/6 тэнцэнэ)</button>`}
+function rec(n,k){
+ const el=document.getElementById("r"+k),t=S[n-1].i[k][0];
+ if(!SR){el.innerHTML='<span class="bad">Таны хөтөч ярианы танилтыг дэмжихгүй байна. Chrome ашиглана уу.</span>';return}
+ const r=new SR();r.lang="en-US";r.maxAlternatives=3;el.textContent="Сонсож байна…";
+ r.onresult=e=>{const h=norm(e.results[0][0].transcript),w=norm(t),m=w.filter(x=>h.includes(x)).length,p=Math.round(100*m/w.length);
+  el.innerHTML=`<span class="${p>=80?"ok":"bad"}">${p>=80?"Маш сайн! ":"Дахин оролдоно уу. "}${p}% · таны хэлсэн: "${h.join(" ")}"</span>`;speak(p>=80?"Great!":"Try again.")};
+ r.onerror=()=>{el.innerHTML='<span class="bad">Сонсож чадсангүй. Микрофоны зөвшөөрлөө шалгана уу.</span>'};
+ try{r.start()}catch(e){}}
+let STOP=false,REC=null;
+const say=(t,r)=>new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=r||.9;u.onend=u.onerror=()=>res();speechSynthesis.speak(u)}catch(e){res()}});
+const hear=t=>new Promise(res=>{let d=0;const f=v=>{if(!d){d=1;res(v)}};try{const r=new SR();REC=r;r.lang="en-US";r.onresult=e=>{const h=norm(e.results[0][0].transcript),w=norm(t);f({p:Math.round(100*w.filter(x=>h.includes(x)).length/w.length),h:h.join(" ")})};r.onerror=()=>f({p:0,h:""});r.onend=()=>f({p:0,h:""});r.start()}catch(e){f({p:0,h:""})}});
+const stopLesson=n=>{STOP=true;try{speechSynthesis.cancel();REC&&REC.abort()}catch(e){}stage(n)};
+const listen=()=>new Promise(res=>{let d=0;const f=v=>{if(!d){d=1;res(v)}};try{const r=new SR();REC=r;r.lang="en-US";r.onresult=e=>f(e.results[0][0].transcript);r.onerror=()=>f("");r.onend=()=>f("");r.start()}catch(e){f("")}});
+async function talk(n){
+ STOP=false;const $=id=>document.getElementById(id);
+ app.innerHTML=`<div class="top"><button onclick="stopLesson(${n})">⏹ Зогсоох</button><b>${n}-р шат · яриа</b></div><div class="res" id="ls" style="font-size:16px;margin:12px 0"></div><div id="lg"></div>`;
+ const st=t=>{$("ls").textContent=t},add=(w,t)=>{const c=document.createElement("div");c.className="card";c.textContent=w+" "+t;$("lg").prepend(c)};
+ if(!SR){st("Таны хөтөч ярианы танилтгүй байна. Chrome эсвэл Edge ашиглана уу.");return}
+ let smp=null;try{smp=await window.claude.use("sample")}catch(e){}
+ if(!smp){st("Энэ функц зөвхөн claude.ai дотор нээсэн үед ажиллана (Claude-тай холбогдох зөвшөөрөл хэрэгтэй).");return}
+ const H=[],lv=S[n-1].t;
+ const sys="You are a friendly English tutor talking to a Mongolian student at level "+n+" of 5 ("+("A1,A1-A2,A2,B1,B2".split(",")[n-1])+"). Reply in 1-2 short, simple English sentences, then ask one easy follow-up question. If the student made a grammar mistake, begin with 'Better: ' and the corrected sentence. Plain text only, no emoji, no markdown.";
+ let reply="Hello! Let us talk. What is your name?";
+ add("🤖",reply);H.push({role:"tutor",content:reply});await say(reply);
+ while(!STOP){
+  st("🎤 Одоо ярина уу…");const t=(await listen()).trim();if(STOP)return;
+  if(!t){st("Сонсогдсонгүй…");await say("I did not hear you. Please try again.");continue}
+  add("🧑",t);H.push({role:"student",content:t});st("💭 Багш бодож байна…");
+  try{
+   const o=await smp(sys+"\n\nConversation so far:\n"+H.map(m=>(m.role==="student"?"Student: ":"Tutor: ")+m.content).join("\n")+"\nTutor:",{cache:false});
+   if(STOP)return;reply=String(o.text||"").trim()||"Please say that again.";
+  }catch(e){if(STOP)return;st("Claude-тай холбогдож чадсангүй ("+(e&&e.code||"алдаа")+").");return}
+  add("🤖",reply);H.push({role:"tutor",content:reply});st("🔊 Багш ярьж байна…");await say(reply);
+ }
+}
+async function lesson(n){
+ STOP=false;const s=S[n-1],$=id=>document.getElementById(id);
+ app.innerHTML=`<div class="top"><button onclick="stopLesson(${n})">⏹ Зогсоох</button><b>${n}-р шат · дуут хичээл</b></div><div class="card" style="text-align:center"><div class="en" id="lt" style="font-size:26px"></div><div class="mn" id="lm"></div><div class="res" id="ls" style="font-size:16px"></div></div>${SR?"":'<p class="note">Таны хөтөч ярианы танилтгүй тул зөвхөн сонсоно. Давтахдаа өөрөө дуугаар хэлээрэй.</p>'}`;
+ await say("Stage "+n+". Listen and repeat after me.");
+ for(const x of s.i){
+  if(STOP)return;$("lt").textContent=x[0];$("lm").textContent=x[1];
+  for(let a=0;a<2;a++){
+   $("ls").textContent="🔊 Сонсоорой…";await say(x[0]);if(STOP)return;
+   $("ls").textContent="🎤 Одоо та давтана уу…";
+   if(!SR){await new Promise(r=>setTimeout(r,3000));break}
+   const r=await hear(x[0]);if(STOP)return;
+   if(r.p>=80){$("ls").innerHTML='<span class="ok">Маш сайн! '+r.p+'%</span>';await say("Great!");break}
+   $("ls").innerHTML='<span class="bad">Дахин оролдоно уу ('+r.p+'%)</span>';await say(a<1?"Try again.":"Okay, let us move on.");
+  }
+ }
+ if(STOP)return;
+ $("lt").textContent="🎉";$("lm").textContent="Хичээл дууслаа";$("ls").innerHTML=`<button class="p" onclick="quiz(${n})">Шалгалт өгөх</button> <button onclick="lesson(${n})">Дахин</button>`;
+ await say("Well done! Lesson complete. Now take the quiz.");
+}
+let Q;
+function quiz(n){
+ const s=S[n-1],all=S.flatMap(x=>x.i);
+ Q={n,k:0,sc:0,qs:s.i.map(x=>{const o=all.filter(y=>y[1]!==x[1]).sort(()=>Math.random()-.5).slice(0,3).map(y=>y[1]);o.push(x[1]);return{en:x[0],mn:x[1],o:o.sort(()=>Math.random()-.5)}}).sort(()=>Math.random()-.5)};
+ ask()}
+function ask(){
+ const q=Q.qs[Q.k];
+ app.innerHTML=`<div class="top"><button onclick="stage(${Q.n})">← Гарах</button><b>${Q.k+1} / 6</b></div>
+ <div class="bar"><i style="width:${Q.k/6*100}%"></i></div>
+ <div class="card"><p>Сонсоод зөв орчуулгыг сонго:</p><button class="p" onclick="speak('${q.en}')">🔊 Дахин сонсох</button>
+ <div class="opts">${q.o.map((o,i)=>`<button onclick="pick(${i})">${o}</button>`).join("")}</div></div>`;
+ speak(q.en)}
+function pick(i){
+ const q=Q.qs[Q.k],bs=document.querySelectorAll(".opts button");
+ bs.forEach((b,j)=>{b.disabled=true;if(q.o[j]===q.mn)b.classList.add("r");else if(j===i)b.classList.add("w")});
+ if(q.o[i]===q.mn)Q.sc++;speak(q.o[i]===q.mn?"Correct!":"Not quite.");
+ setTimeout(()=>{Q.k++;Q.k<6?ask():fin()},1300)}
+function fin(){
+ const n=Q.n,sc=Q.sc,pass=sc>=5;
+ speak(pass?"Congratulations! You passed.":"Keep practicing. Try again.");P.b[n]=Math.max(P.b[n]||0,sc);if(pass&&n<5&&P.u<n+1)P.u=n+1;save();
+ app.innerHTML=`<div class="card" style="text-align:center"><h1>${sc} / 6</h1><p class="${pass?"ok":"bad"}">${pass?(n<5?"Баяр хүргэе! Дараагийн шат нээгдлээ 🎉":"Баяр хүргэе! Та 5 шатыг бүгдийг дууслаа 🏆"):"Тэнцэхгүй байна. Дахин давтаад оролдоно уу."}</p>
+ <button class="p" onclick="home()">Шатнууд руу</button> <button onclick="stage(${n})">Дахин давтах</button></div>`}
+home();
+</script>
+</body>
+</html>
